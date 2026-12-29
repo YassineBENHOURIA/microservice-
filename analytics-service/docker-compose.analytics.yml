@@ -1,0 +1,63 @@
+services:
+  mongodb-analytics:
+    image: mongo:7
+    container_name: mongodb-analytics
+    ports:
+      - "27018:27017"
+    volumes:
+      - analytics-mongo:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq-groupify
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  eureka:
+    build:
+      context: ../Eureka
+      dockerfile: Dockerfile
+    container_name: groupify-eureka
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD", "sh", "-c", "wget -qO- http://localhost:8761/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  analytics-service:
+    build: .
+    container_name: groupify-analytics
+    depends_on:
+      mongodb-analytics:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka:
+        condition: service_healthy
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      MONGODB_URI: mongodb://mongodb-analytics:27017/analytics_db
+      RABBITMQ_HOST: rabbitmq
+      ANALYTICS_MESSAGING_ENABLED: "true"
+      EUREKA_ENABLED: "true"
+      EUREKA_URL: http://eureka:8761/eureka
+      CONFIG_SERVER_URL: http://config-server:8888
+    restart: on-failure
+
+volumes:
+  analytics-mongo:

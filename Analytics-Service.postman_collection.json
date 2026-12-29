@@ -1,0 +1,147 @@
+{
+  "info": {
+    "name": "Groupify - Analytics Service via Gateway",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8090"
+    },
+    {
+      "key": "courseId",
+      "value": "1"
+    },
+    {
+      "key": "promotionId",
+      "value": "4DAS"
+    },
+    {
+      "key": "userId",
+      "value": "teacher1"
+    },
+    {
+      "key": "userName",
+      "value": "Teacher Demo"
+    },
+    {
+      "key": "roles",
+      "value": "TEACHER"
+    }
+  ],
+  "item": [
+    {
+      "name": "Balance du cours",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "X-User-Name",
+            "value": "{{userName}}"
+          },
+          {
+            "key": "X-User-Roles",
+            "value": "{{roles}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/analytics/courses/{{courseId}}/balance"
+      }
+    },
+    {
+      "name": "Engagement du cours",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "X-User-Name",
+            "value": "{{userName}}"
+          },
+          {
+            "key": "X-User-Roles",
+            "value": "{{roles}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/analytics/courses/{{courseId}}/engagement"
+      }
+    },
+    {
+      "name": "Synthèse promotion",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "X-User-Name",
+            "value": "{{userName}}"
+          },
+          {
+            "key": "X-User-Roles",
+            "value": "{{roles}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/analytics/promotions/{{promotionId}}/summary"
+      }
+    },
+    {
+      "name": "Lister rapports",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "X-User-Name",
+            "value": "{{userName}}"
+          },
+          {
+            "key": "X-User-Roles",
+            "value": "{{roles}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/analytics/reports"
+      }
+    },
+    {
+      "name": "Créer contribution",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-User-Id",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "X-User-Name",
+            "value": "{{userName}}"
+          },
+          {
+            "key": "X-User-Roles",
+            "value": "{{roles}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": \"postman-event-001\",\n  \"studentId\": \"student1\",\n  \"groupId\": 1,\n  \"courseId\": 1,\n  \"type\": \"COMMIT\",\n  \"weight\": 1.0,\n  \"metadata\": {\n    \"source\": \"postman\"\n  }\n}"
+        },
+        "url": "{{baseUrl}}/api/analytics/contributions"
+      }
+    }
+  ]
+}
